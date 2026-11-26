@@ -4,7 +4,7 @@ import { SHOP_PRODUCTS } from '../data/shopProducts';
 export default function SearchModal({ isOpen, onClose, onAddToCart }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState(() => SHOP_PRODUCTS.slice(0, 6));
-  const [popularTags] = useState(['Liquid Gold Gown', 'Fringe Dress', 'Fringe Top', 'Minaudière', 'Overcoat']);
+  const [popularTags] = useState(['Liquid Gold Gown', 'Fringe Dress', 'Cape Fringe Gown', 'Minaudière', 'Overcoat']);
   const inputRef = useRef(null);
 
   // Lock background scroll and handle ESC key & touch/wheel events when search is opened

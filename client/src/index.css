@@ -840,9 +840,90 @@ body.wistoria-menu-open .slide-arrow-btn {
   opacity: 0.75;
 }
 
-.qty-step-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
+.qty-step-btn.is-min,
+.sbp-qty-btn.is-min {
+  opacity: 0.35 !important;
+  cursor: not-allowed !important;
+  transition: all 0.2s ease;
+}
+
+.qty-step-btn.is-min:hover,
+.sbp-qty-btn.is-min:hover {
+  opacity: 0.8 !important;
+  color: #f59e0b !important;
+}
+
+.qty-step-btn:disabled,
+.sbp-qty-btn:disabled {
+  opacity: 0.25 !important;
+  cursor: not-allowed !important;
+}
+
+.cart-qty-bar-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+
+.qty-caution-pill {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #1c1710;
+  border: 1px solid #f59e0b;
+  color: #fbbf24;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  padding: 3px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  z-index: 15;
+  animation: cautionBounce 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes cautionBounce {
+  0% { transform: translateY(4px) scale(0.92); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.caution-pulse .qty-pill,
+.caution-pulse.sbp-qty-pill {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.35);
+  transition: all 0.25s ease;
+}
+
+.cart-prod-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.cart-remove-btn {
+  background: transparent;
+  border: none;
+  color: #777777;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s ease;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.cart-remove-btn:hover {
+  color: #e5e5e5;
 }
 
 .qty-num {
