@@ -5,7 +5,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 
 // In-memory campaign slides
 const slides = [
@@ -489,7 +489,7 @@ app.post("/api/checkout/verify", (req, res) => {
     orderId,
     reference: reference || `pstk_${Date.now()}`,
     gateway: "Paystack",
-    status: "success",
+    status: "Processing",
     paid: true,
     date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
     paidAt: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -504,11 +504,246 @@ app.post("/api/checkout/verify", (req, res) => {
     }
   };
 
+  orders.unshift(completedOrder);
+
+  // Decrement inventory stock for purchased items
+  if (Array.isArray(items)) {
+    for (const bought of items) {
+      const prod = products.find((p) => p.id === bought.productId || p.id === bought.id);
+      if (prod && typeof prod.stock === "number") {
+        prod.stock = Math.max(0, prod.stock - (Number(bought.quantity) || 1));
+        prod.inStock = prod.stock > 0;
+      }
+    }
+  }
+
   res.json({
     status: true,
     message: "Transaction verified successfully via Paystack",
     order: completedOrder
   });
+});
+
+// ============================================================
+// AUTH & ADMIN ROUTES (Users, Orders, Inventory, Image Upload)
+// ============================================================
+
+const users = [
+  {
+    id: "admin-1",
+    username: "admin",
+    email: "jwinger771@gmail.com",
+    password: process.env.ADMIN_PASSWORD || "Keyb0@rd",
+    first_name: "Maison",
+    last_name: "Admin",
+    role: "admin"
+  }
+];
+
+const orders = [
+  {
+    orderId: "WST-482910",
+    reference: "pstk_seed_482910",
+    gateway: "Paystack",
+    status: "Processing",
+    paid: true,
+    date: "Dec 2, 2026",
+    paidAt: "14:20",
+    subtotal: 400,
+    shippingFee: 0,
+    total: 400,
+    items: [
+      {
+        productId: "prod-liquid-gold-1",
+        name: "Sculptural Liquid Gold Gown",
+        size: "S",
+        quantity: 2,
+        price: 200
+      }
+    ],
+    customer: {
+      fullName: "Amara Vance",
+      email: "amara.vance@example.com",
+      address: "18 Rue Saint-Honoré, Paris"
+    }
+  },
+  {
+    orderId: "WST-391044",
+    reference: "pstk_seed_391044",
+    gateway: "Paystack",
+    status: "Shipped",
+    paid: true,
+    date: "Dec 1, 2026",
+    paidAt: "10:05",
+    subtotal: 200,
+    shippingFee: 25,
+    total: 225,
+    items: [
+      {
+        productId: "prod-wistoria-7",
+        name: "Architectural Cape Fringe Gown",
+        size: "M",
+        quantity: 1,
+        price: 200
+      }
+    ],
+    customer: {
+      fullName: "Elena Laurent",
+      email: "elena@example.com",
+      address: "421 Madison Ave, New York"
+    }
+  }
+];
+
+// Ensure every product has numeric stock
+products.forEach((p) => {
+  if (typeof p.stock !== "number") p.stock = 12;
+});
+
+app.post("/api/auth/register", (req, res) => {
+  const { username, email, password, first_name, last_name } = req.body || {};
+  const cleanEmail = (email || "").trim().toLowerCase();
+  const cleanUsername = (username || "").trim();
+
+  if (!cleanUsername || !cleanEmail || !password) {
+    return res.status(400).json({ error: "Username, email, and password are required." });
+  }
+  if (users.some((u) => u.email.toLowerCase() === cleanEmail || u.username.toLowerCase() === cleanUsername.toLowerCase())) {
+    return res.status(409).json({ error: "An account with this email or username already exists." });
+  }
+
+  const newUser = {
+    id: `user-${Date.now()}`,
+    username: cleanUsername,
+    email: cleanEmail,
+    password,
+    first_name: (first_name || cleanUsername).trim(),
+    last_name: (last_name || "").trim(),
+    role: "customer"
+  };
+  users.push(newUser);
+  const { password: _, ...safeUser } = newUser;
+  res.json({ user: safeUser });
+});
+
+app.post("/api/auth/login", (req, res) => {
+  const { identifier, email, password } = req.body || {};
+  const lookup = (identifier || email || "").trim().toLowerCase();
+  const found = users.find(
+    (u) => (u.email.toLowerCase() === lookup || u.username.toLowerCase() === lookup) && u.password === password
+  );
+  if (!found) {
+    return res.status(401).json({ error: "Invalid credentials." });
+  }
+  const { password: _, ...safeUser } = found;
+  res.json({ user: safeUser });
+});
+
+// Admin: Orders
+app.get("/api/admin/orders", (req, res) => {
+  res.json(orders);
+});
+
+app.patch("/api/admin/orders/:orderId", (req, res) => {
+  const { orderId } = req.params;
+  const { status } = req.body || {};
+  const order = orders.find((o) => o.orderId === orderId);
+  if (!order) return res.status(404).json({ error: "Order not found" });
+  if (status) order.status = status;
+  res.json(order);
+});
+
+// Admin: Upload product image (base64 dataUrl -> client/public/images/uploads/)
+app.post("/api/admin/upload", (req, res) => {
+  const { filename, dataUrl } = req.body || {};
+  if (!dataUrl || typeof dataUrl !== "string") {
+    return res.status(400).json({ error: "Image dataUrl is required" });
+  }
+  const match = dataUrl.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
+  if (!match) {
+    return res.status(400).json({ error: "Invalid image format" });
+  }
+
+  const ext = match[1].replace("jpeg", "jpg").replace("+xml", "");
+  const baseName = path.basename(filename || "product", path.extname(filename || "")).replace(/[^a-zA-Z0-9_-]/g, "_") || "product";
+  const safeName = `${baseName}_${Date.now()}.${ext}`;
+  const uploadsDir = path.resolve(__dirname, "../client/public/images/uploads");
+
+  fs.mkdirSync(uploadsDir, { recursive: true });
+  fs.writeFileSync(path.join(uploadsDir, safeName), Buffer.from(match[2], "base64"));
+
+  res.json({ url: `/images/uploads/${safeName}` });
+});
+
+// Admin: Create product
+app.post("/api/admin/products", (req, res) => {
+  const { name, price, color, category, image, stock, description } = req.body || {};
+  if (!name || !name.trim()) {
+    return res.status(400).json({ error: "Product name is required" });
+  }
+  const numericStock = Math.max(0, Number(stock ?? 10));
+  const numericPrice = Math.max(0, Number(price ?? 200));
+  const newProduct = {
+    id: `prod-${Date.now()}`,
+    name: name.trim(),
+    color: (color || "Atelier Edition").trim(),
+    category: (category || "Ready-to-Wear").trim(),
+    subcategory: (category || "Dresses").trim(),
+    price: numericPrice,
+    priceFormatted: `$${numericPrice.toLocaleString()}`,
+    currency: "USD",
+    currencySymbol: "$",
+    badge: "New Arrival",
+    image: image || "/images/campaign_02.jpg",
+    gallery: [image || "/images/campaign_02.jpg"],
+    description: (description || "Handcrafted Wistoria couture piece.").trim(),
+    shortDescription: (description || "Handcrafted Wistoria couture piece.").trim(),
+    fullDescription: (description || "Handcrafted Wistoria couture piece.").trim(),
+    details: ["Atelier Hand-Finished", "Dry clean only"],
+    sizes: ["XXS", "XS", "S", "M", "L", "XL", "XXL"],
+    stock: numericStock,
+    inStock: numericStock > 0
+  };
+  products.unshift(newProduct);
+  res.status(201).json(newProduct);
+});
+
+// Admin: Edit product (name, price, color, category, image, stock/inventory, description)
+app.put("/api/admin/products/:id", (req, res) => {
+  const { id } = req.params;
+  const idx = products.findIndex((p) => p.id === id);
+  if (idx === -1) return res.status(404).json({ error: "Product not found" });
+
+  const existing = products[idx];
+  const { name, price, color, category, image, stock, description, inStock } = req.body || {};
+
+  const nextPrice = price !== undefined ? Math.max(0, Number(price)) : existing.price;
+  const nextStock = stock !== undefined ? Math.max(0, Number(stock)) : existing.stock;
+  const nextInStock = inStock !== undefined ? Boolean(inStock) : nextStock > 0;
+
+  products[idx] = {
+    ...existing,
+    ...(name !== undefined ? { name: name.trim() } : {}),
+    ...(color !== undefined ? { color: color.trim() } : {}),
+    ...(category !== undefined ? { category: category.trim() } : {}),
+    ...(image !== undefined ? { image, gallery: [image, ...(existing.gallery || []).slice(1)] } : {}),
+    ...(description !== undefined ? { description, shortDescription: description, fullDescription: description } : {}),
+    price: nextPrice,
+    priceFormatted: `$${nextPrice.toLocaleString()}`,
+    stock: nextStock,
+    inStock: nextInStock
+  };
+
+  res.json(products[idx]);
+});
+
+// Admin: Delete product
+app.delete("/api/admin/products/:id", (req, res) => {
+  const { id } = req.params;
+  const idx = products.findIndex((p) => p.id === id);
+  if (idx === -1) return res.status(404).json({ error: "Product not found" });
+  const [removed] = products.splice(idx, 1);
+  res.json({ deleted: true, id: removed.id });
 });
 
 app.listen(PORT, () => {

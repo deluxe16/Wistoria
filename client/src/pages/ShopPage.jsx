@@ -5,15 +5,21 @@ import { SHOP_PRODUCTS } from '../data/shopProducts';
 const CURRENT_YEAR = 2026;
 
 export default function ShopPage({
+  products = SHOP_PRODUCTS,
   onOpenMenu,
   onOpenSearch,
   onOpenBag,
+  onOpenAuth,
+  onOpenAdmin,
+  onLogout,
+  customer,
   cartCount = 0,
   onAddToCart,
   onNavigateHome,
   onSelectProduct
 }) {
   const [addingId, setAddingId] = useState(null);
+  const displayProducts = products && products.length > 0 ? products : SHOP_PRODUCTS;
 
   const handleAddClick = (e, product) => {
     e.preventDefault();
@@ -40,6 +46,10 @@ export default function ShopPage({
         onOpenMenu={onOpenMenu}
         onOpenSearch={onOpenSearch}
         onOpenBag={onOpenBag}
+        onOpenAuth={onOpenAuth}
+        onOpenAdmin={onOpenAdmin}
+        onLogout={onLogout}
+        customer={customer}
         cartCount={cartCount}
         theme="light"
         onLogoClick={onNavigateHome}
@@ -61,7 +71,7 @@ export default function ShopPage({
         {/* 03: PRODUCT GRID (Two centred portrait cards. Preserve image proportions; no stretching or save icons) */}
         <section className="shop-grid-section">
           <div className="shop-products-grid">
-            {SHOP_PRODUCTS.map((product) => {
+            {displayProducts.map((product) => {
               const isAdding = addingId === product.id;
 
               return (

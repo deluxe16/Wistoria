@@ -6,8 +6,10 @@ import NavigationDrawer from './components/NavigationDrawer';
 import SearchModal from './components/SearchModal';
 import ShoppingBagDrawer from './components/ShoppingBagDrawer';
 import CheckoutModal from './components/CheckoutModal';
+import AuthModal from './components/AuthModal';
 import ShopPage from './pages/ShopPage';
 import ProductPage from './pages/ProductPage';
+import AdminPage from './pages/AdminPage';
 import { SHOP_PRODUCTS } from './data/shopProducts';
 
 const DEFAULT_ANNOUNCEMENT = {
@@ -102,11 +104,21 @@ export default function App() {
   const [slides, setSlides]             = useState(DEFAULT_SLIDES);
   const [menuData, setMenuData]         = useState(DEFAULT_MENU);
   const [cartData, setCartData]         = useState(DEFAULT_CART);
+  const [products, setProducts]         = useState(SHOP_PRODUCTS);
 
   const [isMenuOpen,     setIsMenuOpen]     = useState(false);
   const [isSearchOpen,   setIsSearchOpen]   = useState(false);
   const [isBagOpen,      setIsBagOpen]      = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isAuthOpen,     setIsAuthOpen]     = useState(false);
+  const [customer,       setCustomer]       = useState(() => {
+    try {
+      const saved = localStorage.getItem('wistoria_customer');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
 
   // Hash-based routing to support #shop, #product/:id, and home
   const [currentHash, setCurrentHash] = useState(() => window.location.hash || '');
@@ -119,15 +131,16 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  const isProductView = currentHash.startsWith('#product');
+  const isAdminView = currentHash === '#admin' || currentHash.startsWith('#admin/');
+  const isProductView = !isAdminView && currentHash.startsWith('#product');
   const routeProductId = isProductView 
     ? currentHash.replace(/^#product\/?/, '') || 'prod-liquid-gold-1'
     : null;
 
-  const isShopView = !isProductView && (currentHash === '#shop' || currentHash.startsWith('#shop'));
+  const isShopView = !isAdminView && !isProductView && (currentHash === '#shop' || currentHash.startsWith('#shop'));
 
   useEffect(() => {
-    if (isProductView) {
+    if (isProductView || isAdminView) {
       document.body.classList.add('product-view-active');
       document.body.classList.remove('shop-view-active');
       window.scrollTo(0, 0);
@@ -138,7 +151,7 @@ export default function App() {
     } else {
       document.body.classList.remove('shop-view-active', 'product-view-active');
     }
-  }, [isShopView, isProductView, routeProductId]);
+  }, [isShopView, isProductView, isAdminView, routeProductId]);
 
   /* ── Fetch backend data ─────────────────────────────────── */
   useEffect(() => {
@@ -160,6 +173,20 @@ export default function App() {
     fetch('/api/cart')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => d && setCartData(d))
+      .catch(() => {});
+
+    fetch('/api/products')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (Array.isArray(d) && d.length > 0) {
+          setProducts((prev) =>
+            d.map((srv) => {
+              const localMatch = prev.find((p) => p.id === srv.id);
+              return localMatch ? { ...localMatch, ...srv } : srv;
+            })
+          );
+        }
+      })
       .catch(() => {});
   }, []);
 
@@ -267,19 +294,50 @@ export default function App() {
     });
   };
 
+  const handleLogout = () => {
+    setCustomer(null);
+    try { localStorage.removeItem('wistoria_customer'); } catch {}
+  };
+
+  const handleOpenAdmin = () => {
+    window.location.hash = '#admin';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <div className={`app-container ${isProductView ? 'product-mode' : isShopView ? 'shop-mode' : ''}`}>
+    <div className={`app-container ${isProductView || isAdminView ? 'product-mode' : isShopView ? 'shop-mode' : ''}`}>
       {/* 01: Top Announcement Bar */}
       <AnnouncementBar text={announcement?.message || "Free shipping for orders over $300"} />
 
-      {/* Main Viewport: Product Page (#product/:id), Shop Page (#shop), or Hero Slideshow (Home) */}
-      {isProductView ? (
+      {/* Main Viewport: Admin (#admin), Product Page (#product/:id), Shop Page (#shop), or Hero Slideshow (Home) */}
+      {isAdminView ? (
+        <AdminPage
+          customer={customer}
+          products={products}
+          onProductsChange={setProducts}
+          onOpenAuth={() => setIsAuthOpen(true)}
+          onLogout={handleLogout}
+          onNavigateHome={() => {
+            window.location.hash = '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onNavigateShop={() => {
+            window.location.hash = '#shop';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+      ) : isProductView ? (
         <ProductPage
           key={routeProductId || 'default'}
           productId={routeProductId}
+          products={products}
           onOpenMenu={() => setIsMenuOpen(true)}
           onOpenSearch={() => setIsSearchOpen(true)}
           onOpenBag={() => setIsBagOpen(true)}
+          onOpenAuth={() => setIsAuthOpen(true)}
+          onOpenAdmin={handleOpenAdmin}
+          onLogout={handleLogout}
+          customer={customer}
           cartCount={cartData?.itemCount || 0}
           onAddToCart={handleAddToCart}
           onNavigateShop={() => {
@@ -293,9 +351,14 @@ export default function App() {
         />
       ) : isShopView ? (
         <ShopPage
+          products={products}
           onOpenMenu={() => setIsMenuOpen(true)}
           onOpenSearch={() => setIsSearchOpen(true)}
           onOpenBag={() => setIsBagOpen(true)}
+          onOpenAuth={() => setIsAuthOpen(true)}
+          onOpenAdmin={handleOpenAdmin}
+          onLogout={handleLogout}
+          customer={customer}
           cartCount={cartData?.itemCount || 0}
           onAddToCart={handleAddToCart}
           onSelectProduct={(id) => {
@@ -313,6 +376,10 @@ export default function App() {
             onOpenMenu={() => setIsMenuOpen(true)}
             onOpenSearch={() => setIsSearchOpen(true)}
             onOpenBag={() => setIsBagOpen(true)}
+            onOpenAuth={() => setIsAuthOpen(true)}
+            onOpenAdmin={handleOpenAdmin}
+            onLogout={handleLogout}
+            customer={customer}
             cartCount={cartData?.itemCount || 0}
             theme="overlay"
             onLogoClick={() => {
@@ -352,6 +419,18 @@ export default function App() {
         onClose={() => setIsCheckoutOpen(false)}
         cartData={cartData}
         onPaymentSuccess={handlePaymentSuccess}
+      />
+
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        customer={customer}
+        onOpenAdmin={handleOpenAdmin}
+        onAuthSuccess={(user) => {
+          setCustomer(user);
+          try { localStorage.setItem('wistoria_customer', JSON.stringify(user)); } catch {}
+        }}
+        onLogout={handleLogout}
       />
     </div>
   );

@@ -6,16 +6,22 @@ const CURRENT_YEAR = 2026;
 
 export default function ProductPage({
   productId,
+  products = SHOP_PRODUCTS,
   onOpenMenu,
   onOpenSearch,
   onOpenBag,
+  onOpenAuth,
+  onOpenAdmin,
+  onLogout,
+  customer,
   cartCount = 0,
   onAddToCart,
   onNavigateShop,
   onNavigateHome
 }) {
+  const catalog = products && products.length > 0 ? products : SHOP_PRODUCTS;
   // Find current product or default to first product
-  const product = SHOP_PRODUCTS.find((p) => p.id === productId) || SHOP_PRODUCTS[0];
+  const product = catalog.find((p) => p.id === productId) || catalog[0];
 
   // Gallery state
   const galleryImages = product.gallery && product.gallery.length > 0 
@@ -172,6 +178,10 @@ export default function ProductPage({
         onOpenMenu={onOpenMenu}
         onOpenSearch={onOpenSearch}
         onOpenBag={onOpenBag}
+        onOpenAuth={onOpenAuth}
+        onOpenAdmin={onOpenAdmin}
+        onLogout={onLogout}
+        customer={customer}
         cartCount={cartCount}
         theme="light"
         onLogoClick={onNavigateHome}
