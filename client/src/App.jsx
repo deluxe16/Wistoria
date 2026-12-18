@@ -425,7 +425,12 @@ export default function App() {
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
         customer={customer}
+        isAdminView={isAdminView}
         onOpenAdmin={handleOpenAdmin}
+        onOpenCustomer={() => {
+          window.location.hash = '';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         onAuthSuccess={(user) => {
           setCustomer(user);
           try { localStorage.setItem('wistoria_customer', JSON.stringify(user)); } catch {}

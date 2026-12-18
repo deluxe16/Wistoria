@@ -8,9 +8,11 @@ export default function AuthModal({
   isOpen,
   onClose,
   customer,
+  isAdminView = false,
   onAuthSuccess,
   onLogout,
-  onOpenAdmin
+  onOpenAdmin,
+  onOpenCustomer
 }) {
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [firstName, setFirstName] = useState('');
@@ -314,10 +316,14 @@ export default function AuthModal({
                 className="auth-submit-btn auth-admin-btn"
                 onClick={() => {
                   handleClose();
-                  onOpenAdmin?.();
+                  if (isAdminView) {
+                    onOpenCustomer?.();
+                  } else {
+                    onOpenAdmin?.();
+                  }
                 }}
               >
-                OPEN ADMIN DASHBOARD
+                {isAdminView ? 'OPEN CUSTOMER DASHBOARD' : 'OPEN ADMIN DASHBOARD'}
               </button>
             )}
 
