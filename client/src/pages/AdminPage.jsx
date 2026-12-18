@@ -260,16 +260,42 @@ export default function AdminPage({
   };
 
   const handleDeleteProduct = async (prod) => {
-    const confirm = await Swal.fire({
-      title: 'Delete Product?',
-      text: `Remove "${prod.name}" from the Wistoria catalog?`,
+    // 1st authentication: Are you sure?
+    const firstConfirm = await Swal.fire({
+      title: 'Are you sure?',
+      text: `Do you want to delete "${prod.name}" from the Wistoria catalog?`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Delete',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      confirmButtonColor: '#111111',
+    });
+    if (!firstConfirm.isConfirmed) return;
+
+    // 2nd authentication: Type the Product Name to confirm deletion
+    const secondConfirm = await Swal.fire({
+      title: 'Final Confirmation',
+      html: `Type <strong>"${prod.name}"</strong> below to permanently delete this product.`,
+      input: 'text',
+      inputPlaceholder: prod.name,
+      inputAttributes: {
+        'aria-label': 'Type the product name to confirm deletion',
+        autocapitalize: 'off',
+        autocomplete: 'off',
+      },
+      showCancelButton: true,
+      confirmButtonText: 'Delete Permanently',
       cancelButtonText: 'Cancel',
       confirmButtonColor: '#e11d48',
+      preConfirm: (value) => {
+        if (!value || value.trim() !== (prod.name || '').trim()) {
+          Swal.showValidationMessage('Product name does not match. Please type the exact product name.');
+          return false;
+        }
+        return true;
+      },
     });
-    if (!confirm.isConfirmed) return;
+    if (!secondConfirm.isConfirmed) return;
 
     try {
       await fetch(`/api/admin/products/${prod.id}`, { method: 'DELETE' });
@@ -280,29 +306,33 @@ export default function AdminPage({
     showToast(`Deleted "${prod.name}"`, 'info');
   };
 
+  const activeCategoryObj = ADMIN_PRODUCT_CATEGORIES.find((c) => c.key === selectedCategory);
+
   const handleCreateProduct = async (e) => {
     e.preventDefault();
     if (!newProd.name.trim()) {
       showToast('Please enter a product name', 'warning');
       return;
     }
+    const lockedCategory = activeCategoryObj?.defaultCategory || newProd.category || 'Dresses';
+    const payload = { ...newProd, category: lockedCategory };
     setCreating(true);
     try {
       const res = await fetch('/api/admin/products', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newProd),
+        body: JSON.stringify(payload),
       });
       const created = res.ok
         ? await res.json()
         : {
             id: `prod-${Date.now()}`,
-            ...newProd,
-            price: Number(newProd.price) || 200,
-            priceFormatted: `$${(Number(newProd.price) || 200).toLocaleString()}`,
-            stock: Math.max(0, Number(newProd.stock) || 0),
-            inStock: Number(newProd.stock) > 0,
-            gallery: [newProd.image],
+            ...payload,
+            price: Number(payload.price) || 200,
+            priceFormatted: `$${(Number(payload.price) || 200).toLocaleString()}`,
+            stock: Math.max(0, Number(payload.stock) || 0),
+            inStock: Number(payload.stock) > 0,
+            gallery: [payload.image],
             sizes: ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'],
           };
       onProductsChange?.((prev) => [created, ...prev]);
@@ -310,7 +340,7 @@ export default function AdminPage({
       setNewProd({
         name: '',
         color: 'Atelier Edition',
-        category: 'Dresses',
+        category: lockedCategory,
         price: 200,
         stock: 10,
         description: '',
@@ -585,13 +615,6 @@ export default function AdminPage({
                 <h1 className="adm-page-title">Dashboard</h1>
                 <span className="adm-page-sub">Maison Wistoria Overview</span>
               </div>
-              <button
-                type="button"
-                className="adm-btn-primary"
-                onClick={() => { setActiveNav('products'); setShowNewForm(true); }}
-              >
-                + Add Product
-              </button>
             </div>
 
             <div className="adm-stats-grid">
@@ -753,13 +776,6 @@ export default function AdminPage({
                     <h1 className="adm-page-title">Products</h1>
                     <span className="adm-count-text">Select a category ({products.length} total items)</span>
                   </div>
-                  <button
-                    type="button"
-                    className="adm-btn-primary"
-                    onClick={() => setShowNewForm(true)}
-                  >
-                    + Add Product
-                  </button>
                 </div>
 
                 <div className="adm-cat-grid">
@@ -806,17 +822,25 @@ export default function AdminPage({
                       ← Categories
                     </button>
                     <h1 className="adm-page-title">
-                      {ADMIN_PRODUCT_CATEGORIES.find((c) => c.key === selectedCategory)?.label || 'Products'}
+                      {activeCategoryObj?.label || 'Products'}
                     </h1>
                     <span className="adm-count-text">{filteredProducts.length} Products found</span>
                   </div>
-                  <button
-                    type="button"
-                    className="adm-btn-primary"
-                    onClick={() => setShowNewForm(true)}
-                  >
-                    + Add Product
-                  </button>
+                  {selectedCategory !== 'all' && (
+                    <button
+                      type="button"
+                      className="adm-btn-primary"
+                      onClick={() => {
+                        setNewProd((prev) => ({
+                          ...prev,
+                          category: activeCategoryObj?.defaultCategory || 'Dresses',
+                        }));
+                        setShowNewForm(true);
+                      }}
+                    >
+                      + Add Product
+                    </button>
+                  )}
                 </div>
 
                 <div className="adm-table-wrap">
@@ -1077,17 +1101,9 @@ export default function AdminPage({
               </div>
               <div className="admin-field">
                 <label>Category</label>
-                <select
-                  value={newProd.category}
-                  onChange={(e) => setNewProd((p) => ({ ...p, category: e.target.value }))}
-                >
-                  <option value="Gowns">Gowns</option>
-                  <option value="Dresses">Dresses</option>
-                  <option value="Bags">Bags</option>
-                  <option value="Slippers">Slippers</option>
-                  <option value="Coats">Coats</option>
-                  <option value="Tops">Tops</option>
-                </select>
+                <div className="admin-readonly-input" aria-label="Selected Category">
+                  {activeCategoryObj?.label || newProd.category}
+                </div>
               </div>
               <div className="admin-field">
                 <label>Price ($)</label>

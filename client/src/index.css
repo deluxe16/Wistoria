@@ -3960,6 +3960,21 @@ body.wistoria-bag-open .backdrop-dim {
   border-color: #111111;
 }
 
+.admin-readonly-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d4d4d4;
+  background: #f5f5f5;
+  color: #333333;
+  padding: 9px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: default;
+  user-select: none;
+  pointer-events: none;
+  caret-color: transparent;
+}
+
 .admin-new-form-footer {
   display: flex;
   align-items: center;
