@@ -4263,6 +4263,17 @@ body.wistoria-bag-open .backdrop-dim {
   box-sizing: border-box;
 }
 
+.adm-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.adm-mobile-account-btn,
+.adm-mobile-search-wrap {
+  display: none;
+}
+
 .adm-brand {
   display: flex;
   align-items: center;
@@ -4798,18 +4809,22 @@ body.wistoria-bag-open .backdrop-dim {
 
   .adm-sidebar {
     width: 100%;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 16px 12px;
     gap: 12px;
     border-right: none;
     border-bottom: 1px solid #eef2f6;
   }
 
+  .adm-brand-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
   .adm-brand {
-    order: 1;
     padding: 0;
   }
 
@@ -4818,24 +4833,36 @@ body.wistoria-bag-open .backdrop-dim {
     max-width: 130px;
   }
 
-  .adm-sidebar-footer {
-    order: 2;
-    margin-top: 0;
-    flex-direction: row;
+  .adm-mobile-account-btn {
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    padding: 2px;
+    cursor: pointer;
   }
 
-  .adm-logout-btn {
-    padding: 7px 12px;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    background: #ffffff;
-    font-size: 12px;
+  .adm-mobile-search-wrap {
+    display: block;
+    width: 100%;
+  }
+
+  .adm-mobile-search-wrap .adm-search-box {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 14px;
+  }
+
+  .adm-sidebar-footer {
+    display: none;
+  }
+
+  .adm-topbar {
+    display: none;
   }
 
   .adm-nav {
-    order: 3;
-    flex: 0 0 100%;
     width: 100%;
     flex-direction: row;
     flex-wrap: nowrap;
@@ -4856,23 +4883,6 @@ body.wistoria-bag-open .backdrop-dim {
     padding: 8px 12px;
     font-size: 12px;
     gap: 7px;
-  }
-
-  .adm-topbar {
-    padding: 12px 16px;
-    gap: 10px;
-  }
-
-  .adm-search-box {
-    flex: 1;
-    width: auto;
-    min-width: 0;
-    padding: 8px 12px;
-  }
-
-  .adm-topbar-right {
-    gap: 10px;
-    flex-shrink: 0;
   }
 
   .adm-content {

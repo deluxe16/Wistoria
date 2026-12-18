@@ -420,14 +420,43 @@ export default function AdminPage({
 
   return (
     <div className="adm-shell">
-      {/* LEFT SIDEBAR */}
+      {/* LEFT SIDEBAR (Desktop) / TOP HEADER + SEARCH + NAV (Mobile) */}
       <aside className="adm-sidebar">
-        <div className="adm-brand" onClick={onNavigateHome} role="button" tabIndex={0} aria-label="Wistoria Home">
-          <img
-            src="/images/wistoria-logo-black.png"
-            alt="WISTORIA"
-            className="adm-brand-logo"
-          />
+        <div className="adm-brand-row">
+          <div className="adm-brand" onClick={onNavigateHome} role="button" tabIndex={0} aria-label="Wistoria Home">
+            <img
+              src="/images/wistoria-logo-black.png"
+              alt="WISTORIA"
+              className="adm-brand-logo"
+            />
+          </div>
+
+          <button
+            type="button"
+            className="adm-mobile-account-btn"
+            onClick={onOpenAuth}
+            aria-label="Signed-in Account"
+          >
+            <span className="adm-avatar">
+              {(customer?.first_name?.[0] || customer?.username?.[0] || 'J').toUpperCase()}
+            </span>
+          </button>
+        </div>
+
+        <div className="adm-mobile-search-wrap">
+          <div className="adm-search-box">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
+              placeholder="Search Product"
+              aria-label="Search Product or Order"
+            />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2">
+              <circle cx="11" cy="11" r="7.5" />
+              <line x1="17" y1="17" x2="21.5" y2="21.5" />
+            </svg>
+          </div>
         </div>
 
         <nav className="adm-nav" aria-label="Admin Navigation">
@@ -536,21 +565,10 @@ export default function AdminPage({
           </div>
 
           <div className="adm-topbar-right">
-            <button
-              type="button"
-              className="adm-bell-btn"
-              onClick={() => setActiveNav('orders')}
-              aria-label="Order Notifications"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="1.8">
-                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-              </svg>
-              {orders.length > 0 && <span className="adm-bell-dot" />}
-            </button>
-
             <button type="button" className="adm-profile-chip" onClick={onOpenAuth}>
-              <span className="adm-avatar">J</span>
+              <span className="adm-avatar">
+                {(customer?.first_name?.[0] || customer?.username?.[0] || 'J').toUpperCase()}
+              </span>
               <span className="adm-profile-name">Jwinger Admin</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2">
                 <polyline points="6 9 12 15 18 9" />
@@ -607,19 +625,6 @@ export default function AdminPage({
                 <h1 className="adm-page-title">Order</h1>
                 <span className="adm-count-text">{filteredOrders.length} Orders found</span>
               </div>
-              <button
-                type="button"
-                className="adm-date-pill"
-                onClick={() => { setOrderFilter('All orders'); setSearchQuery(''); }}
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <rect x="3" y="4" width="18" height="18" rx="2" />
-                  <line x1="16" y1="2" x2="16" y2="6" />
-                  <line x1="8" y1="2" x2="8" y2="6" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
-                <span>All Dates</span>
-              </button>
             </div>
 
             <div className="adm-filter-tabs">
