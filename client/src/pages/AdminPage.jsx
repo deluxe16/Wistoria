@@ -27,45 +27,54 @@ function renderCategoryIcon(key) {
   switch (key) {
     case 'dresses':
       return (
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 3l3 3 3-3" />
-          <path d="M9 3L7 8l2 2-3 11h12l-3-11 2-2-2-5" />
+        <svg width="42" height="42" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 4l4 3 4-3" />
+          <path d="M12 4l-2 6 3 3-5 15h16l-5-15 3-3-2-6" />
+          <path d="M11 13h10" />
+          <path d="M13 18l-1.5 10M19 18l1.5 10" strokeOpacity="0.45" />
         </svg>
       );
     case 'bags':
       return (
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 8h14l-1 12H6L5 8z" />
-          <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+        <svg width="42" height="42" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M11 11V8a5 5 0 0 1 10 0v3" />
+          <path d="M6 11h20l-1.5 16h-17L6 11z" />
+          <path d="M6.5 15.5l9.5 3 9.5-3" />
+          <rect x="14.5" y="17" width="3" height="3" rx="0.5" />
         </svg>
       );
     case 'slippers':
       return (
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 16c0 2 1.8 3 5 3h10.5a2.5 2.5 0 0 0 0-5H14c-2.5 0-4.2-1.8-5.5-4.5L7 7c-2.2 1.2-4 4.5-4 9z" />
-          <path d="M9.5 14c1.5 0 3 .8 4.5 2" />
+        <svg width="42" height="42" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 22c0 2.2 2 3.5 6 3.5h13.5a3.5 3.5 0 0 0 0-7H18c-3 0-5.2-1.8-6.8-4.5L9.5 11C6.5 12.5 4 16.5 4 22z" />
+          <path d="M10.5 18c2.2 0 4.5 1 6.5 2.5" />
+          <path d="M5 23.5h20.5" strokeOpacity="0.45" />
         </svg>
       );
     case 'coats':
       return (
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M8 3l4 3 4-3 4 3-2 15H6L4 6l4-3z" />
-          <line x1="12" y1="6" x2="12" y2="21" />
+        <svg width="42" height="42" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M11 4l5 4 5-4 6 5-3 6-2-1v13H10V14l-2 1-3-6 6-5z" />
+          <path d="M11 4l2 6 3-2 3 2 2-6" />
+          <line x1="16" y1="8" x2="16" y2="27" />
+          <circle cx="13.5" cy="16" r="0.8" fill="currentColor" />
+          <circle cx="13.5" cy="20" r="0.8" fill="currentColor" />
         </svg>
       );
     case 'tops':
       return (
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M8 4l4 2 4-2 5 4-2 4-3-1v9H8v-9l-3 1-2-4 5-4z" />
+        <svg width="42" height="42" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M11 5c1.5 2 3.2 3 5 3s3.5-1 5-3l6 5-3 4-3-1.5V27H11V12.5L8 14l-3-4 6-5z" />
+          <path d="M12.5 5.5c1 2.2 2.2 3.2 3.5 3.2s2.5-1 3.5-3.2" strokeOpacity="0.5" />
         </svg>
       );
     default:
       return (
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="14" width="7" height="7" rx="1.5" />
-          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <svg width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="4" y="4" width="10" height="10" rx="2" />
+          <rect x="18" y="4" width="10" height="10" rx="2" />
+          <rect x="18" y="18" width="10" height="10" rx="2" />
+          <rect x="4" y="18" width="10" height="10" rx="2" />
         </svg>
       );
   }
@@ -98,6 +107,7 @@ export default function AdminPage({
 }) {
   const [activeNav, setActiveNav] = useState('orders'); // 'dashboard' | 'orders' | 'products' | 'customers' | 'settings'
   const [selectedCategory, setSelectedCategory] = useState(null); // null = category thumbnails, string = filtered table
+  const [bouncingCat, setBouncingCat] = useState(null);
   const [orderFilter, setOrderFilter] = useState('All orders'); // 'All orders' | 'Completed' | 'Pending' | 'Canceled'
   const [searchQuery, setSearchQuery] = useState('');
   const [orders, setOrders] = useState([]);
@@ -750,26 +760,30 @@ export default function AdminPage({
                 <div className="adm-cat-grid">
                   {ADMIN_PRODUCT_CATEGORIES.map((cat) => {
                     const catItems = products.filter((p) => matchesProductCategory(p, cat.key));
+                    const isBouncing = bouncingCat === cat.key;
                     return (
                       <button
                         key={cat.key}
                         type="button"
                         className="adm-cat-card"
+                        aria-label={cat.label}
+                        title={cat.label}
                         onClick={() => {
-                          setSelectedCategory(cat.key);
+                          setBouncingCat(cat.key);
                           setNewProd((prev) => ({ ...prev, category: cat.defaultCategory }));
-                          setCurrentPage(1);
+                          setTimeout(() => {
+                            setBouncingCat(null);
+                            setSelectedCategory(cat.key);
+                            setCurrentPage(1);
+                          }, 260);
                         }}
                       >
-                        <div className="adm-cat-icon-box">
+                        <div className={`adm-cat-icon-box ${isBouncing ? 'bouncing' : ''}`}>
                           {renderCategoryIcon(cat.key)}
                         </div>
-                        <div className="adm-cat-info">
-                          <span className="adm-cat-title">{cat.label}</span>
-                          <span className="adm-cat-count">
-                            {catItems.length} {catItems.length === 1 ? 'Product' : 'Products'}
-                          </span>
-                        </div>
+                        <span className="adm-cat-count">
+                          {catItems.length} {catItems.length === 1 ? 'Product' : 'Products'}
+                        </span>
                       </button>
                     );
                   })}
