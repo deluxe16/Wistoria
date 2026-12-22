@@ -176,7 +176,7 @@ export default function ShoppingBagDrawer({ isOpen, onClose, cartData = {}, onUp
               const spinning = spinningId === item.id;
               return (
                 <div key={item.id} className="cart-product-row">
-                  <img src={item.image || '/images/campaign_01.jpg'} alt={item.name} className="cart-prod-img" />
+                  <img src={item.image || '/images/campaign_01.jpg'} alt={item.name} className="cart-prod-img" loading="lazy" />
                   <div className="cart-prod-details">
                     <div className="cart-prod-header-row">
                       <div>

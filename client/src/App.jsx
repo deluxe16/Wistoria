@@ -1,16 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import AnnouncementBar from './components/AnnouncementBar';
 import Header from './components/Header';
 import HeroSlideshow from './components/HeroSlideshow';
 import NavigationDrawer from './components/NavigationDrawer';
-import SearchModal from './components/SearchModal';
 import ShoppingBagDrawer from './components/ShoppingBagDrawer';
-import CheckoutModal from './components/CheckoutModal';
-import AuthModal from './components/AuthModal';
-import ShopPage from './pages/ShopPage';
-import ProductPage from './pages/ProductPage';
-import AdminPage from './pages/AdminPage';
 import { SHOP_PRODUCTS } from './data/shopProducts';
+
+const SearchModal = lazy(() => import('./components/SearchModal'));
+const CheckoutModal = lazy(() => import('./components/CheckoutModal'));
+const AuthModal = lazy(() => import('./components/AuthModal'));
+const ShopPage = lazy(() => import('./pages/ShopPage'));
+const ProductPage = lazy(() => import('./pages/ProductPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 
 const DEFAULT_ANNOUNCEMENT = {
   message: "Free shipping for orders over $300",
@@ -22,19 +23,19 @@ const DEFAULT_ANNOUNCEMENT = {
 const DEFAULT_SLIDES = [
   { 
     id: 1, 
-    image: "/images/homepage_slide_1.png", 
+    image: "/images/homepage_slide_1.webp", 
     caption: "Wistoria Haute Couture — Cascading Silk Fringe Look",
     objectPosition: "center center"
   },
   { 
     id: 2, 
-    image: "/images/homepage_slide_2.png", 
+    image: "/images/homepage_slide_2.webp", 
     caption: "Sculptural Draped Eveningwear in Antique White",
     objectPosition: "center center"
   },
   { 
     id: 3, 
-    image: "/images/homepage_slide_3.png", 
+    image: "/images/homepage_slide_3.webp", 
     caption: "Floral Embroidered Caftan with Artisanal Fringe",
     objectPosition: "center center"
   }
@@ -310,69 +311,28 @@ export default function App() {
       <AnnouncementBar text={announcement?.message || "Free shipping for orders over $300"} />
 
       {/* Main Viewport: Admin (#admin), Product Page (#product/:id), Shop Page (#shop), or Hero Slideshow (Home) */}
-      {isAdminView ? (
-        <AdminPage
-          customer={customer}
-          products={products}
-          onProductsChange={setProducts}
-          onOpenAuth={() => setIsAuthOpen(true)}
-          onLogout={handleLogout}
-          onNavigateHome={() => {
-            window.location.hash = '';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onNavigateShop={() => {
-            window.location.hash = '#shop';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        />
-      ) : isProductView ? (
-        <ProductPage
-          key={routeProductId || 'default'}
-          productId={routeProductId}
-          products={products}
-          onOpenMenu={() => setIsMenuOpen(true)}
-          onOpenSearch={() => setIsSearchOpen(true)}
-          onOpenBag={() => setIsBagOpen(true)}
-          onOpenAuth={() => setIsAuthOpen(true)}
-          onOpenAdmin={handleOpenAdmin}
-          onLogout={handleLogout}
-          customer={customer}
-          cartCount={cartData?.itemCount || 0}
-          onAddToCart={handleAddToCart}
-          onNavigateShop={() => {
-            window.location.hash = '#shop';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onNavigateHome={() => {
-            window.location.hash = '';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        />
-      ) : isShopView ? (
-        <ShopPage
-          products={products}
-          onOpenMenu={() => setIsMenuOpen(true)}
-          onOpenSearch={() => setIsSearchOpen(true)}
-          onOpenBag={() => setIsBagOpen(true)}
-          onOpenAuth={() => setIsAuthOpen(true)}
-          onOpenAdmin={handleOpenAdmin}
-          onLogout={handleLogout}
-          customer={customer}
-          cartCount={cartData?.itemCount || 0}
-          onAddToCart={handleAddToCart}
-          onSelectProduct={(id) => {
-            window.location.hash = `#product/${id}`;
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onNavigateHome={() => {
-            window.location.hash = '';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        />
-      ) : (
-        <div className="hero-viewport">
-          <Header
+      <Suspense fallback={null}>
+        {isAdminView ? (
+          <AdminPage
+            customer={customer}
+            products={products}
+            onProductsChange={setProducts}
+            onOpenAuth={() => setIsAuthOpen(true)}
+            onLogout={handleLogout}
+            onNavigateHome={() => {
+              window.location.hash = '';
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onNavigateShop={() => {
+              window.location.hash = '#shop';
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        ) : isProductView ? (
+          <ProductPage
+            key={routeProductId || 'default'}
+            productId={routeProductId}
+            products={products}
             onOpenMenu={() => setIsMenuOpen(true)}
             onOpenSearch={() => setIsSearchOpen(true)}
             onOpenBag={() => setIsBagOpen(true)}
@@ -381,26 +341,63 @@ export default function App() {
             onLogout={handleLogout}
             customer={customer}
             cartCount={cartData?.itemCount || 0}
-            theme="overlay"
-            onLogoClick={() => {
+            onAddToCart={handleAddToCart}
+            onNavigateShop={() => {
+              window.location.hash = '#shop';
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onNavigateHome={() => {
+              window.location.hash = '';
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           />
-          <HeroSlideshow slides={slides} />
-        </div>
-      )}
+        ) : isShopView ? (
+          <ShopPage
+            products={products}
+            onOpenMenu={() => setIsMenuOpen(true)}
+            onOpenSearch={() => setIsSearchOpen(true)}
+            onOpenBag={() => setIsBagOpen(true)}
+            onOpenAuth={() => setIsAuthOpen(true)}
+            onOpenAdmin={handleOpenAdmin}
+            onLogout={handleLogout}
+            customer={customer}
+            cartCount={cartData?.itemCount || 0}
+            onAddToCart={handleAddToCart}
+            onSelectProduct={(id) => {
+              window.location.hash = `#product/${id}`;
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onNavigateHome={() => {
+              window.location.hash = '';
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        ) : (
+          <div className="hero-viewport">
+            <Header
+              onOpenMenu={() => setIsMenuOpen(true)}
+              onOpenSearch={() => setIsSearchOpen(true)}
+              onOpenBag={() => setIsBagOpen(true)}
+              onOpenAuth={() => setIsAuthOpen(true)}
+              onOpenAdmin={handleOpenAdmin}
+              onLogout={handleLogout}
+              customer={customer}
+              cartCount={cartData?.itemCount || 0}
+              theme="overlay"
+              onLogoClick={() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+            <HeroSlideshow slides={slides} />
+          </div>
+        )}
+      </Suspense>
 
       {/* Slide-out Drawers & Modals */}
       <NavigationDrawer
         isOpen={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
         menuData={menuData}
-      />
-
-      <SearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onAddToCart={handleAddToCart}
       />
 
       <ShoppingBagDrawer
@@ -414,29 +411,43 @@ export default function App() {
         }}
       />
 
-      <CheckoutModal
-        isOpen={isCheckoutOpen}
-        onClose={() => setIsCheckoutOpen(false)}
-        cartData={cartData}
-        onPaymentSuccess={handlePaymentSuccess}
-      />
+      <Suspense fallback={null}>
+        {isSearchOpen && (
+          <SearchModal
+            isOpen={isSearchOpen}
+            onClose={() => setIsSearchOpen(false)}
+            onAddToCart={handleAddToCart}
+          />
+        )}
 
-      <AuthModal
-        isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
-        customer={customer}
-        isAdminView={isAdminView}
-        onOpenAdmin={handleOpenAdmin}
-        onOpenCustomer={() => {
-          window.location.hash = '';
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onAuthSuccess={(user) => {
-          setCustomer(user);
-          try { localStorage.setItem('wistoria_customer', JSON.stringify(user)); } catch {}
-        }}
-        onLogout={handleLogout}
-      />
+        {isCheckoutOpen && (
+          <CheckoutModal
+            isOpen={isCheckoutOpen}
+            onClose={() => setIsCheckoutOpen(false)}
+            cartData={cartData}
+            onPaymentSuccess={handlePaymentSuccess}
+          />
+        )}
+
+        {isAuthOpen && (
+          <AuthModal
+            isOpen={isAuthOpen}
+            onClose={() => setIsAuthOpen(false)}
+            customer={customer}
+            isAdminView={isAdminView}
+            onOpenAdmin={handleOpenAdmin}
+            onOpenCustomer={() => {
+              window.location.hash = '';
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onAuthSuccess={(user) => {
+              setCustomer(user);
+              try { localStorage.setItem('wistoria_customer', JSON.stringify(user)); } catch {}
+            }}
+            onLogout={handleLogout}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

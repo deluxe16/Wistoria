@@ -14,8 +14,8 @@ const slides = [
     title: "WISTORIA",
     collection: "RUNWAY WINTER / HAUTE COUTURE",
     caption: "Cascading Silk Fringe Look — Haute Couture 2026",
-    image: "/images/homepage_slide_1.png",
-    mobileImage: "/images/homepage_slide_1.png",
+    image: "/images/homepage_slide_1.webp",
+    mobileImage: "/images/homepage_slide_1.webp",
     objectPosition: "center center",
     linkText: "EXPLORE THE CAMPAIGN",
     linkUrl: "#campaign"
@@ -25,8 +25,8 @@ const slides = [
     title: "WISTORIA",
     collection: "SCULPTURAL DRAPERY",
     caption: "Sculptural Draped Eveningwear in Antique White",
-    image: "/images/homepage_slide_2.png",
-    mobileImage: "/images/homepage_slide_2.png",
+    image: "/images/homepage_slide_2.webp",
+    mobileImage: "/images/homepage_slide_2.webp",
     objectPosition: "center center",
     linkText: "VIEW COLLECTION",
     linkUrl: "#drapery"
@@ -36,8 +36,8 @@ const slides = [
     title: "WISTORIA",
     collection: "ARTISANAL EDITIONS",
     caption: "Floral Embroidered Caftan with Artisanal Fringe",
-    image: "/images/homepage_slide_3.png",
-    mobileImage: "/images/homepage_slide_3.png",
+    image: "/images/homepage_slide_3.webp",
+    mobileImage: "/images/homepage_slide_3.webp",
     objectPosition: "center center",
     linkText: "DISCOVER EDITIONS",
     linkUrl: "#editions"

@@ -55,6 +55,9 @@ export default function HeroSlideshow({ slides }) {
                 src={slide.image} 
                 alt={slide.caption || `Wistoria Haute Couture Look ${index + 1}`} 
                 className="slide-img"
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding={index === 0 ? 'sync' : 'async'}
+                fetchPriority={index === 0 ? 'high' : 'low'}
                 style={{
                   objectPosition: slide.objectPosition || 'center 25%'
                 }}
